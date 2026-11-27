@@ -1,4 +1,4 @@
-@page
+@page "/"
 @model Voicu_Otilia_Lab2.Pages.BookPages.IndexModel
 
 @{
@@ -15,36 +15,64 @@
     <thead>
         <tr>
             <th>Book Title</th>
-            <th>FirstName</th>
-            <th>LastName</th>
+            <th>First Name</th>
+            <th>Last Name</th>
             <th>Price</th>
-            <th>PublishingDate</th>
-            <th>PublisherName</th>
+            <th>Publishing Date</th>
+            <th>Publisher</th>
+            <th>Categories</th>
             <th></th>
         </tr>
     </thead>
+
     <tbody>
-        @foreach (var item in Model.Book)
+        @foreach (var item in Model.BookD.Books)
         {
-            <tr>
+            string selectedRow = "";
+
+            if (item.ID == Model.BookID)
+            {
+                selectedRow = "table-success";
+            }
+
+            <tr class="@selectedRow">
                 <td>
                     @item.Title
                 </td>
+
                 <td>
                     @item.Author?.FirstName
                 </td>
+
                 <td>
                     @item.Author?.LastName
                 </td>
+
                 <td>
                     @item.Price
                 </td>
+
                 <td>
-                    @item.PublishingDate
+                    @item.PublishingDate.ToString("dd/MM/yyyy")
                 </td>
+
                 <td>
                     @item.Publisher?.PublisherName
                 </td>
+
+                <td>
+                    @if (item.BookCategories != null)
+                    {
+                        foreach (var category in item.BookCategories)
+                        {
+                            @category.Category?.ID
+                            @: -
+                            @category.Category?.CategoryName
+                            <br />
+                        }
+                    }
+                </td>
+
                 <td>
                     <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
                     <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |
