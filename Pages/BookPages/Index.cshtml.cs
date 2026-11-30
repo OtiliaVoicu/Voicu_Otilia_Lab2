@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using Voicu_Otilia_Lab2.Models;
 
 namespace Voicu_Otilia_Lab2.Pages.BookPages
@@ -21,10 +22,16 @@ namespace Voicu_Otilia_Lab2.Pages.BookPages
         public int BookID { get; set; }
 
         public int CategoryID { get; set; }
+        public string TitleSort { get; set; }
+        public string AuthorSort { get; set; }
+        public string CurrentFilter { get; set; }
 
-        public async Task OnGetAsync(int? id, int? categoryID)
+        public async Task OnGetAsync(int? id, int? categoryID, string sortOrder, string searchString)
         {
             BookD = new BookData();
+            TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = String.IsNullOrEmpty(sortOrder) ? "author_desc" : "";
+            CurrentFilter = searchString;
 
             BookD.Books = await _context.Book
                 .Include(b => b.Author)
@@ -34,6 +41,13 @@ namespace Voicu_Otilia_Lab2.Pages.BookPages
                 .AsNoTracking()
                 .OrderBy(b => b.Title)
                 .ToListAsync();
+
+            if(!String.IsNullOrEmpty(searchString))
+            {
+                BookD.Books = BookD.Books.Where(s => s.Author.FirstName.Contains(searchString)
+                    || s.Author.LastName.Contains(searchString)
+                    || s.Title.Contains(searchString)).ToList();
+            }
 
             Book = BookD.Books.ToList();
 
@@ -47,6 +61,25 @@ namespace Voicu_Otilia_Lab2.Pages.BookPages
 
                 BookD.Categories = book.BookCategories
                     .Select(s => s.Category);
+            }
+            switch (sortOrder)
+            {
+                case "title_desc":
+                    BookD.Books = BookD.Books.OrderByDescending(b => b.Title).ToList();
+                    break;
+                case "author":
+                    BookD.Books = BookD.Books
+                        .OrderBy(b => b.Author != null ? b.Author.LastName : "")
+                        .ToList();
+                    break;
+                case "author_desc":
+                    BookD.Books = BookD.Books
+                        .OrderByDescending(b => b.Author != null ? b.Author.LastName : "")
+                        .ToList();
+                    break;
+                default:
+                    BookD.Books = BookD.Books.OrderBy(b => b.Title).ToList();
+                    break;
             }
         }
     }
